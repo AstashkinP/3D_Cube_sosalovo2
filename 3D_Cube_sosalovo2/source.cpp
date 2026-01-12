@@ -91,17 +91,43 @@ void ShowBitmap(HDC hDC, int x, int y, int x1, int y1, HBITMAP hBitmapBall)
 	DeleteDC(hMemDC);
 }
 
-//загрузка модулей приложения
-void InitApp()
+float vertex[4][2] =
 {
-	//создание и иниализация контекста устройсва и девайс устройства
-	window.dev_cont = GetDC(window.hWnd);
-	window.contx = CreateCompatibleDC(window.dev_cont);
-	SelectObject(window.contx, CreateCompatibleBitmap(window.dev_cont, window.width, window.height));
+	{-0.5, 0.5},
+	{0.5, 0.5},
+	{0.5, -0.5},
+	{-0.5, -0.5}
+};
+int indexes[4][2] = {
+	{0,1},
+	{1,2},
+	{2,3},
+	{3,0}
+};
+
+void Norma(int size)
+{
+	for (int i = 0; i < 4; i++) {
+		vertex[i][0] = vertex[i][0] * size + window.width/2,
+		vertex[i][1] = vertex[i][1] * size + window.height/2;
+	}
 }
 
 void DrawLine(int x0, int y0, int x, int y) {
 	int E, NE, f, dx, dy, dirx, diry, count;
+	bool bx = false, by = false;
+	if (x0 > x) {
+		int temp;
+		temp = x0;
+		x0 = x;
+		x = temp;
+	}
+	if (y0 > y) {
+		int junk;
+		junk = y0;
+		y0 = y;
+		y = junk;
+	}
 	dx = x - x0;
 	dy = y - y0;
 	if (dx < 0) {
@@ -118,18 +144,13 @@ void DrawLine(int x0, int y0, int x, int y) {
 	else {
 		diry = 1;
 	}
-	if (dx < dy) {
-		count = dy;
-	}
-	else {
-		count = dx;
-	}
 	E = 2 * dy;
 	NE = 2 * dy - 2 * dx;
-	while (count > 0) {
+	while (true) {
 	f = (dy * x0 - dx * y0) - (x * dy - y * dx);
-		count -= 1;
-		x0 += dirx;
+		if (bx == false) {
+			x0 += dirx;
+		}
 		if (f > 0) {
 			y0 += diry;
 			f += NE;
@@ -137,38 +158,52 @@ void DrawLine(int x0, int y0, int x, int y) {
 		else {
 			f += E;
 		}
+		if (x0 >= x) {
+			bx = true;
+		}
+		if (x0 == 1157)
+		{
+			int fff = 1;
+		}
+		if (y0 >= y) {
+			by = true;
+		}
 		SetPixel(window.dev_cont, x0, y0, RGB(255, 0, 0));
+		if (bx == true && by == true) {
+			break;
+		}
 	}
-
+}
+//загрузка модулей приложения
+void InitApp()
+{
+	//создание и иниализация контекста устройсва и девайс устройства
+	window.dev_cont = GetDC(window.hWnd);
+	window.contx = CreateCompatibleDC(window.dev_cont);
+	SelectObject(window.contx, CreateCompatibleBitmap(window.dev_cont, window.width, window.height));
+	Norma(400);
 }
 
-
-int index[4][2] =
-{
-	{100, 100},
-	{200, 100},
-	{200, 200},
-	{100, 200}
-};
-int indexes[4][2] = {
-	{0,1},
-	{1,2},
-	{2,3},
-	{3,0}
-};
 
 //обновление приложения
 void UpdateApp()
 {
 	for (int i = 0; i < 4; i++) {
 		DrawLine(
-			index[indexes[i][0]] [0], 
-			index[indexes[i][0]] [1], 
+			vertex[indexes[i][0]] [0], 
+			vertex[indexes[i][0]] [1], 
 
-			index[indexes[i][1]] [0], 
-			index[indexes[i][1]] [1]);
-		/*SetPixel(window.dev_cont, index[indexes[i][0]][0], index[indexes[i][0]][1], RGB(255, 0, 0));*/
+			vertex[indexes[i][1]] [0], 
+			vertex[indexes[i][1]] [1]);
 	}
+
+	/*f = 2;
+	DrawLine(
+		vertex[indexes[f][0]][0],
+		vertex[indexes[f][0]][1],
+
+		vertex[indexes[f][1]][0],
+		vertex[indexes[f][1]][1]);*/
 
 
 
